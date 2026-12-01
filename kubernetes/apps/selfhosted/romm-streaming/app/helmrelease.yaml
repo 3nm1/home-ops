@@ -36,6 +36,9 @@ spec:
               # Device plugin default is compute,utility. Selkies stays black without
               # graphics, display, and video (linuxserver NVIDIA capabilities).
               NVIDIA_DRIVER_CAPABILITIES: all
+              # Broker hardcodes -C Dolphin.Display.Fullscreen=True. This binary
+              # rewrites that one argument to False before exec dolphin-emu.
+              DOLPHIN_BIN: /usr/local/bin/dolphin-windowed
               BROKER_SECRET:
                 valueFrom:
                   secretKeyRef:
@@ -139,3 +142,10 @@ spec:
         type: hostPath
         hostPath: /dev/nvidia-modeset
         hostPathType: CharDevice
+      dolphin-windowed:
+        type: configMap
+        name: romm-webstation-dolphin
+        defaultMode: 493
+        globalMounts:
+          - path: /usr/local/bin/dolphin-windowed
+            subPath: dolphin-windowed
