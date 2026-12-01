@@ -6,7 +6,7 @@ metadata:
 data:
   config.yml: |
     # Merged with other files under /romm/config on the RomM PVC.
-    # PS2 via romm-webstation (PCSX2); add ps3/rpcs3 here later if needed.
+    # Same romm-webstation pod (Flycast is already in the image). ROMs in dc/ or dreamcast/.
     streaming:
       enabled: true
       containers:
@@ -14,9 +14,10 @@ data:
           host: https://romm-stream.${SECRET_DOMAIN}
           subfolder: /streaming/
           broker_host: http://romm-webstation.selfhosted.svc.cluster.local:3000
-          label: PS2 (PCSX2)
+          label: Webstation
           library_path: /romm/library
           platforms:
             ps2:
               emulator: pcsx2
               memory_card_sync: true
+            dc: flycast
