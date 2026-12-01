@@ -6,7 +6,7 @@ metadata:
 data:
   config.yml: |
     # Merged with other files under /romm/config on the RomM PVC.
-    # Same romm-webstation pod (Flycast is already in the image). ROMs in dc/ or dreamcast/.
+    # Same romm-webstation pod. Dreamcast in dc/, GameCube in ngc/ (.rvz).
     streaming:
       enabled: true
       containers:
@@ -21,3 +21,6 @@ data:
               emulator: pcsx2
               memory_card_sync: true
             dc: flycast
+            ngc:
+              emulator: dolphin
+              memory_card_sync: true
