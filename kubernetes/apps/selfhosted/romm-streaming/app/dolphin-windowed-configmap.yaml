@@ -1,21 +1,21 @@
 ---
 # romm-broker always execs DOLPHIN_BIN with -C Dolphin.Display.Fullscreen=True.
 # There is no config key for that flag. This wrapper rewrites it to False.
-# Dollars are doubled because this Kustomization runs postBuild.substituteFrom.
+# No shell variables: postBuild.substituteFrom would strip them, and the
+# emulator binary is /usr/local/bin/dolphin-emu, not on /usr/bin or /usr/games.
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: romm-webstation-dolphin
 data:
   dolphin-windowed: |
-    #!/bin/bash
-    set -euo pipefail
-    real="$$(PATH="/usr/bin:/usr/games:/bin" command -v dolphin-emu)"
-    args=()
-    for arg in "$$@"; do
-      if [[ "$$arg" == "Dolphin.Display.Fullscreen=True" ]]; then
-        arg="Dolphin.Display.Fullscreen=False"
-      fi
-      args+=("$$arg")
-    done
-    exec "$$real" "$${args[@]}"
+    #!/usr/bin/python3
+    import os
+    import sys
+
+    argv = ["/usr/local/bin/dolphin-emu"]
+    for arg in sys.argv[1:]:
+        if arg == "Dolphin.Display.Fullscreen=True":
+            arg = "Dolphin.Display.Fullscreen=False"
+        argv.append(arg)
+    os.execv(argv[0], argv)
