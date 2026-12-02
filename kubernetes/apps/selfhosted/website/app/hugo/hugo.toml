@@ -1,0 +1,8 @@
+# Placeholder for www.engstrom.live and the apex.
+# From this directory, after editing content or layouts:
+#   hugo --minify
+# Commit the source and public/. The website HelmRelease serves public/index.html.
+baseURL = "/"
+locale = "sv"
+title = "Engström"
+disableKinds = ["sitemap", "taxonomy", "term", "RSS"]

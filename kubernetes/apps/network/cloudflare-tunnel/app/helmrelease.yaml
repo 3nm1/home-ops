@@ -70,6 +70,12 @@ spec:
         data:
           config.yaml: |-
             ingress:
+              # *.domain does not match the apex. Other HTTPRoutes already claim subdomains.
+              - hostname: "${SECRET_DOMAIN}"
+                originRequest:
+                  http2Origin: true
+                  originServerName: external.${SECRET_DOMAIN}
+                service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
               - hostname: "*.${SECRET_DOMAIN}"
                 originRequest:
                   http2Origin: true
