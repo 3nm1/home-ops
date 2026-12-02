@@ -1,0 +1,3 @@
+[submodule "kubernetes/apps/selfhosted/website/app/hugo/themes/ananke"]
+	path = kubernetes/apps/selfhosted/website/app/hugo/themes/ananke
+	url = https://github.com/gohugo-ananke/ananke
