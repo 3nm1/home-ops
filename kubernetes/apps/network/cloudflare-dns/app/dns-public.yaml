@@ -21,3 +21,10 @@ spec:
     - dnsName: "flux-webhook.${SECRET_DOMAIN}"
       recordType: CNAME
       targets: ["external.${SECRET_DOMAIN}"]
+    # Hemsida. www är ny. Apex kan krocka med en befintlig A/AAAA (låt MX och SPF vara).
+    - dnsName: "www.${SECRET_DOMAIN}"
+      recordType: CNAME
+      targets: ["external.${SECRET_DOMAIN}"]
+    - dnsName: "${SECRET_DOMAIN}"
+      recordType: CNAME
+      targets: ["external.${SECRET_DOMAIN}"]
