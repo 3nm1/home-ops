@@ -4,11 +4,12 @@ kind: Kustomization
 resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
-# Only public/index.html is published. Add other built files here if the site grows
-# (ConfigMap keys are flat names under /usr/share/nginx/html).
+# ConfigMap keys cannot contain slashes, so the built tree is one archive.
+# The HelmRelease init container extracts it under the nginx document root.
+# After `hugo --minify`, from hugo/: tar -C public -czf site.tar.gz .
 configMapGenerator:
   - name: website
     files:
-      - hugo/public
+      - site.tar.gz=./hugo/site.tar.gz
 generatorOptions:
   disableNameSuffixHash: true

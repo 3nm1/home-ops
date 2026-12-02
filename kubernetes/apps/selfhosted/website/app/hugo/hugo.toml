@@ -1,3 +1,7 @@
+# From this directory, after editing content:
+#   hugo --minify
+#   tar -C public -czf site.tar.gz .
+# Commit public/ and site.tar.gz. Do not commit themes/ananke.
 baseURL = 'https://engstrom.live/'
 locale = 'sv-se'
 title = 'Engströms homelab'
