@@ -2,8 +2,8 @@
 # From this directory, after editing content or layouts:
 #   hugo --minify
 # Commit the source and public/. The website HelmRelease serves public/index.html.
-baseURL = "/"
+baseURL = "https://engstrom.live/"
 locale = "sv"
-title = "Engström"
+title = "Engströms homelab"
 disableKinds = ["sitemap", "taxonomy", "term", "rss"]
-theme = 'ananke'
+theme = "ananke"
