@@ -13,6 +13,16 @@ spec:
       website:
         annotations:
           reloader.stakater.com/auto: "true"
+        initContainers:
+          extract-site:
+            image:
+              repository: docker.io/library/busybox
+              tag: "1.38"
+            # ConfigMap keys cannot contain slashes, so the Hugo tree arrives as one archive.
+            command:
+              - sh
+              - -c
+              - tar -xzf /archive/site.tar.gz -C /usr/share/nginx/html && test -s /usr/share/nginx/html/index.html
         containers:
           app:
             image:
@@ -72,9 +82,15 @@ spec:
               - identifier: app
                 port: *port
     persistence:
-      html:
+      # hugo/site.tar.gz, paths relative to hugo/public.
+      site:
         type: configMap
         name: website
+        globalMounts:
+          - path: /archive
+            readOnly: true
+      html:
+        type: emptyDir
         globalMounts:
           - path: /usr/share/nginx/html
       tmp:
