@@ -5,4 +5,5 @@
 baseURL = "/"
 locale = "sv"
 title = "Engström"
-disableKinds = ["sitemap", "taxonomy", "term", "RSS"]
+disableKinds = ["sitemap", "taxonomy", "term", "rss"]
+theme = 'ananke'
