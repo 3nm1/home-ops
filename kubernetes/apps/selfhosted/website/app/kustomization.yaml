@@ -3,13 +3,5 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./ocirepository.yaml
+  - ./gitrepository.yaml
   - ./helmrelease.yaml
-# ConfigMap keys cannot contain slashes, so the built tree is one archive.
-# The HelmRelease init container extracts it under the nginx document root.
-# After `hugo --minify`, from hugo/: tar -C public -czf site.tar.gz .
-configMapGenerator:
-  - name: website
-    files:
-      - site.tar.gz=./hugo/site.tar.gz
-generatorOptions:
-  disableNameSuffixHash: true

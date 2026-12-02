@@ -1,0 +1,22 @@
+---
+# Same kind of pull as flux-system: HTTPS GitRepository, branch main.
+# The artifact is the checkout. spec.ignore replaces Flux's default
+# exclusions (.jpg, .png, …) so public/ is archived intact.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: engstrom-live
+spec:
+  interval: 5m
+  url: https://github.com/3nm1/engstrom-live.git
+  ref:
+    branch: main
+  sparseCheckout:
+    - public
+  ignore: |
+    .git/
+    .gitignore
+    .gitmodules
+    .gitattributes
+    .hugo_build.lock
+    /resources/

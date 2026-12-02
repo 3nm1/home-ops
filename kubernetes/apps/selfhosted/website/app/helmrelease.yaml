@@ -13,31 +13,72 @@ spec:
       website:
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          extract-site:
-            image:
-              repository: docker.io/library/busybox
-              tag: "1.38"
-            # ConfigMap keys cannot contain slashes, so the Hugo tree arrives as one archive.
-            command:
-              - sh
-              - -c
-              - tar -xzf /archive/site.tar.gz -C /usr/share/nginx/html && test -s /usr/share/nginx/html/index.html
         containers:
           app:
             image:
               repository: docker.io/nginxinc/nginx-unprivileged
               tag: 1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
             # Skip the image entrypoint. It rewrites /etc/nginx, which fails on a read-only root.
-            command: ["nginx", "-g", "daemon off;"]
+            # Flux already fetched the site. This container copies public/ out of that artifact and serves it.
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                set -eu
+                html=/usr/share/nginx/html
+                url=http://source-controller.flux-system.svc.cluster.local/gitrepository/selfhosted/engstrom-live/latest.tar.gz
+                # Explicit returns: bash ignores set -e inside if/while, which is how this is called.
+                sync_site() {
+                  if command -v wget >/dev/null 2>&1; then
+                    wget -q -O /tmp/site.tar.gz "$${url}" || return 1
+                  else
+                    curl -fsS -o /tmp/site.tar.gz "$${url}" || return 1
+                  fi
+                  sum="$$(sha256sum /tmp/site.tar.gz | awk '{print $$1}')" || return 1
+                  if [ -f /tmp/site.sha ] && [ "$$(cat /tmp/site.sha)" = "$${sum}" ]; then
+                    return 0
+                  fi
+                  rm -rf /tmp/site-src || return 1
+                  mkdir /tmp/site-src || return 1
+                  tar -xzf /tmp/site.tar.gz -C /tmp/site-src || return 1
+                  src=/tmp/site-src/public
+                  if [ ! -d "$${src}" ]; then
+                    src=/tmp/site-src
+                  fi
+                  test -s "$${src}/index.html" || return 1
+                  find "$${html}" -mindepth 1 -maxdepth 1 -exec rm -rf {} + || return 1
+                  cp -R "$${src}"/. "$${html}"/ || return 1
+                  printf '%s\n' "$${sum}" > /tmp/site.sha || return 1
+                }
+                while true; do
+                  if sync_site; then
+                    break
+                  fi
+                  sleep 5
+                done
+                while true; do
+                  sleep 60
+                  sync_site || true
+                done &
+                nginx -g 'daemon off;' &
+                wait "$$!"
             probes:
-              liveness: &probe
+              startup:
                 enabled: true
                 custom: true
                 spec:
                   httpGet:
                     path: /
                     port: &port 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 18
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 5
@@ -82,13 +123,6 @@ spec:
               - identifier: app
                 port: *port
     persistence:
-      # hugo/site.tar.gz, paths relative to hugo/public.
-      site:
-        type: configMap
-        name: website
-        globalMounts:
-          - path: /archive
-            readOnly: true
       html:
         type: emptyDir
         globalMounts:
