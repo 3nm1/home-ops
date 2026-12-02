@@ -9,6 +9,6 @@ resources:
 configMapGenerator:
   - name: website
     files:
-      - index.html=./hugo/public/index.html
+      - hugo/public
 generatorOptions:
   disableNameSuffixHash: true
