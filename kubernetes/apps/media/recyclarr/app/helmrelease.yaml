@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/recyclarr/recyclarr
-              tag: 9.1.0
+              tag: 9.2.0
             env:
               RECYCLARR_DATA_DIR: /tmp
               RADARR_API_KEY:
